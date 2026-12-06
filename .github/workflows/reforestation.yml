@@ -4,36 +4,36 @@ on:
   push:
     branches:
       - main
-
+  workflow_dispatch:
   schedule:
-    - cron: "0 1/5 * * *"
-    
+    - cron: "17 1/5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reforestation-auto-commit
+  cancel-in-progress: false
+
 jobs:
   auto_commit:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Set global directory
-        run: git config --global --add safe.directory /github/workspace
-
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
 
       - name: Update file
-        run: |
-          cat > LAST_UPDATED
-          d=`date '+%Y-%m-%dT%H:%M:%SZ'`
-          echo $d > LAST_UPDATED
+        run: date -u '+%Y-%m-%dT%H:%M:%SZ' > LAST_UPDATED
 
-      - name: Commit changes
+      - name: Commit and push changes
         run: |
-          git config --global user.name "fadli154"
-          git config --global user.email "kitacingcong@gmail.com"
-          git add .
-          git commit -m "There was nothing here."
-
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-          force: true
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          git config user.name "fadli154"
+          git config user.email "241730042.fadlihifziansyah@uinbanten.ac.id"
+          git add LAST_UPDATED
+          if ! git diff --cached --quiet; then
+            git commit -m "There was nothing here."
+            git push origin HEAD:main
+          fi
